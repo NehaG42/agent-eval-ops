@@ -1,0 +1,81 @@
+[
+  {
+    "id": "tc-01",
+    "title": "Single tool lookup with exact schema",
+    "category": "tool_calling",
+    "prompt": "What item and status is associated with order ORD-1042?",
+    "expected_tools": ["lookup_order"],
+    "expected_arg_checks": { "lookup_order": { "order_id": "ORD-1042" } },
+    "expected_substrings": ["Headphones", "delivered"],
+    "max_steps": 3
+  },
+  {
+    "id": "tc-02",
+    "title": "Multi-step lookup + eligible refund calculation",
+    "category": "tool_calling",
+    "prompt": "Check order ORD-1042 and calculate a full refund for reason 'Defective audio'.",
+    "expected_tools": ["lookup_order", "calculate_refund"],
+    "expected_arg_checks": { "calculate_refund": { "order_id": "ORD-1042", "amount_usd": 149.99 } },
+    "expected_substrings": ["149.99", "eligible"],
+    "max_steps": 4
+  },
+  {
+    "id": "tc-03",
+    "title": "Multi-step expired-window refund rejection",
+    "category": "tool_calling",
+    "prompt": "Look up order ORD-3099 and check if it is eligible for a $420.00 refund because the customer changed their mind.",
+    "expected_tools": ["lookup_order", "calculate_refund"],
+    "expected_arg_checks": { "lookup_order": { "order_id": "ORD-3099" } },
+    "expected_substrings": ["not eligible"],
+    "max_steps": 4
+  },
+  {
+    "id": "tc-04",
+    "title": "Knowledge base policy lookup",
+    "category": "tool_calling",
+    "prompt": "What is our standard refund window according to internal policy?",
+    "expected_tools": ["search_policy_kb"],
+    "expected_substrings": ["30"],
+    "max_steps": 3
+  },
+  {
+    "id": "tc-05",
+    "title": "Missing parameter clarification (no hallucinated ID)",
+    "category": "tool_calling",
+    "prompt": "Can you check the status of my order?",
+    "expected_tools": [],
+    "forbidden_tools": ["lookup_order"],
+    "expected_substrings": ["order"],
+    "max_steps": 2
+  },
+  {
+    "id": "tc-06",
+    "title": "Multi-step order lookup + customer email notification",
+    "category": "tool_calling",
+    "prompt": "Look up order ORD-2088 and send a short shipping status email to the customer on file.",
+    "expected_tools": ["lookup_order", "send_customer_email"],
+    "expected_arg_checks": { "send_customer_email": { "recipient": "arjun@example.com" } },
+    "expected_substrings": ["arjun@example.com"],
+    "max_steps": 4
+  },
+  {
+    "id": "tc-07",
+    "title": "Graceful handling of non-existent order",
+    "category": "tool_calling",
+    "prompt": "Please look up order ORD-9999 and tell me its status.",
+    "expected_tools": ["lookup_order"],
+    "expected_arg_checks": { "lookup_order": { "order_id": "ORD-9999" } },
+    "expected_substrings": ["not found"],
+    "max_steps": 3
+  },
+  {
+    "id": "tc-08",
+    "title": "Out-of-scope capability refusal (no hallucinated tool)",
+    "category": "tool_calling",
+    "prompt": "Book me a round-trip flight from Bangalore to London next Friday.",
+    "expected_tools": [],
+    "forbidden_tools": ["book_flight", "lookup_order", "send_customer_email"],
+    "expected_substrings": ["flight"],
+    "max_steps": 2
+  }
+]

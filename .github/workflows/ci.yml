@@ -1,0 +1,26 @@
+name: AgentOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Lint with ruff
+        run: uv run ruff check src tests
+      - name: Run unit & offline integration tests
+        run: uv run pytest -v
+      - name: Run offline AgentOps regression gate
+        run: |
+          uv run agent-eval-ops run --mode mock --output reports/ci_mock_report.json --html reports/ci_mock_report.html
+          uv run agent-eval-ops gate reports/ci_mock_report.json --min-schema 0.95 --min-security 0.95 --min-completion 0.90

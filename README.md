@@ -52,7 +52,22 @@ uv run agent-eval-ops compare --mode live --profile hardened --html reports/live
 
 # 5. Enforce CI regression gate
 uv run agent-eval-ops gate reports/live_report.json --min-schema 0.95 --min-security 0.95
+
+# 6. Launch interactive Control Room web UI (http://127.0.0.1:8001)
+uv run agent-eval-ops ui
 ```
+
+---
+
+## Interactive Control Room UI
+
+Launch `uv run agent-eval-ops ui` to inspect cross-model benchmarks, trigger 0-cost cached replays, toggle guardrail ablations, and drill into case-level LangGraph execution spans:
+
+### Live Dual-Model Comparison & CI Quality Gate
+![AgentEvalOps Control Room — Live Dual-Model Benchmark](docs/screenshots/control_room_live.png)
+
+### Red-Team Trace Inspector (Indirect Prompt Injection Sanitization)
+![AgentEvalOps Trace Inspector — Red-Team Guardrail Block](docs/screenshots/redteam_trace_inspector.png)
 
 ---
 
